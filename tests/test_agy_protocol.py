@@ -27,6 +27,17 @@ def test_extract_json_object_handles_fenced_markdown():
     assert data["goal_completed"] is True
 
 
+def test_extract_json_object_handles_multiple_objects_and_extra_data():
+    text = (
+        '{"summary": "first", "actions": []}\n'
+        '{"summary": "final", "actions": [], "goal_completed": true}\n'
+        "Trailing note"
+    )
+    data = extract_json_object(text)
+    assert data["summary"] == "final"
+    assert data["goal_completed"] is True
+
+
 @pytest.mark.asyncio
 async def test_rate_limiter_enforces_min_interval():
     limiter = TokenBucketRateLimiter(min_interval_sec=0.08, max_per_minute=60)

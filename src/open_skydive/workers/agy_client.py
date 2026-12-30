@@ -35,19 +35,30 @@ def build_stream_user_message(content: str) -> str:
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
-    """Parse a JSON object from model output, tolerating fenced markdown code blocks."""
+    """Parse a JSON object from model output, tolerating fenced blocks or trailing text."""
     raw = text.strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
         raw = re.sub(r"\s*```$", "", raw)
-    start = raw.find("{")
-    end = raw.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        raw = raw[start : end + 1]
-    data = json.loads(raw)
-    if not isinstance(data, dict):
-        raise ValueError("Expected a JSON object from model response")
-    return data
+
+    decoder = json.JSONDecoder()
+    pos = 0
+    last_obj: dict[str, Any] | None = None
+    while pos < len(raw):
+        idx = raw.find("{", pos)
+        if idx == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(raw, idx)
+            if isinstance(obj, dict):
+                last_obj = obj
+            pos = end
+        except json.JSONDecodeError:
+            pos = idx + 1
+
+    if last_obj is None:
+        raise ValueError("No valid JSON object found in model response")
+    return last_obj
 
 
 class AgyStreamWorker:
