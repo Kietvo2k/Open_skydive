@@ -52,6 +52,9 @@ class WindowsUIAExtractor:
                 if win is None:
                     return "", []
                 title = (win.Name or "").strip()
+                # Skip our own floating HUD so the agent keeps observing the target app
+                if title == "Open_skydive HUD":
+                    return title, []
                 stack: list[tuple[object, int]] = [(win, 0)]
                 next_id = 1
                 while stack and len(controls) < max_controls:

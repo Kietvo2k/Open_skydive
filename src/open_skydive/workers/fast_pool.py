@@ -68,6 +68,14 @@ class FastWorkerPool:
     async def start(self) -> None:
         await asyncio.gather(*(w.start() for w in self._workers))
 
+    async def warmup(self) -> float:
+        """Prime worker #0 so the `agy` process and prompt cache are hot before the first user goal."""
+        await self.start()
+        res = await self._workers[0].send(
+            '{"role":"warmup","instructions":"Reply only with: {\\"summary\\":\\"ready\\",\\"actions\\":[],\\"reflex_rules\\":[],\\"escalate_to_planner\\":false,\\"goal_completed\\":false}"}'
+        )
+        return res.duration_ms
+
     async def stop(self) -> None:
         await asyncio.gather(*(w.stop() for w in self._workers))
 
@@ -122,7 +130,9 @@ class FastWorkerPool:
             "instructions": (
                 "Return ONLY a JSON object matching TacticalDecision. "
                 "Prefer target_control_id from controls[] or xy from ocr[]. "
+                "If keyframe_strip is present and controls/ocr are sparse, inspect it with view_file if needed. "
                 "If a predictable button/text will appear next, emit a ReflexRule so Layer-2 clicks it in <30ms. "
+                "Set goal_completed=true as soon as the user's goal is visibly satisfied. "
                 "Set escalate_to_planner=true if stuck. Never use destructive hotkeys."
             ),
         }

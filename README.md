@@ -30,10 +30,13 @@ uv pip install dxcam uiautomation rapidocr-onnxruntime
 # 4. Benchmark persistent agy stream-json worker latency
 .venv\Scripts\open-skydive bench-agy --model gemini-4-hydrogen-low --turns 2
 
-# 5. Run dry-run demo (observes & plans without moving mouse)
-.venv\Scripts\open-skydive run --goal "Inspect active window and report next step" --dry-run
+# 5. Launch the always-on-top Skydive Desktop Overlay HUD (pre-warmed, live steering)
+.venv\Scripts\open-skydive app
 
-# 6. Run as an official MCP server for Antigravity / Claude / Codex
+# 6. Or run dry-run demo from CLI
+.venv\Scripts\open-skydive run --goal "Inspect active window and report next step"
+
+# 7. Or run as an official MCP server for Antigravity / Claude / Codex
 .venv\Scripts\open-skydive mcp
 ```
 

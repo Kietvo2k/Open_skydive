@@ -156,6 +156,10 @@ def main() -> None:
     p_mcp = sub.add_parser("mcp", help="Run official MCP stdio server")
     p_mcp.add_argument("--live", action="store_true", help="Disable dry-run and send real OS input")
 
+    p_app = sub.add_parser("app", help="Launch always-on-top Skydive Desktop Overlay HUD")
+    p_app.add_argument("--live", action="store_true", help="Start in LIVE input mode (default dry-run)")
+    p_app.add_argument("--no-warmup", action="store_true", help="Skip initial agy worker pre-warming")
+
     args = parser.parse_args()
     if args.cmd == "doctor":
         raise SystemExit(_cmd_doctor())
@@ -169,3 +173,7 @@ def main() -> None:
         from open_skydive.mcp_server import run_mcp_server
 
         run_mcp_server(dry_run=not args.live)
+    if args.cmd == "app":
+        from open_skydive.ui.overlay import launch_overlay
+
+        launch_overlay(live=args.live, no_warmup=args.no_warmup)
